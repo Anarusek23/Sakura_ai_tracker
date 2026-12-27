@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sakura Fit" />
+  <meta name="theme-color" content="#FFF5F8" />
+  <title>Sakura Fit — Фитнес-трекер + AI-Тренер</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            sakura: {
+              bg: '#FFF5F8',
+              blush: '#FCE7F3',
+              border: '#FBCFE8',
+              soft: '#F472B6',
+              main: '#EC4899',
+              deep: '#DB2777',
+              plum: '#3B1D2A',
+              muted: '#7A5465',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      min-height: 100%;
+      background: linear-gradient(160deg, #FFF5F8 0%, #FCE7F3 100%);
+      background-attachment: fixed;
+      color: #3B1D2A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Prevent iOS Safari auto-zoom on input focus */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .safe-top {
+      padding-top: calc(var(--sat) + 14px);
+    }
+
+    .safe-bottom-nav {
+      padding-bottom: calc(var(--sab) + 8px);
+    }
+
+    .main-content-pad {
+      padding-bottom: calc(var(--sab) + 100px);
+    }
+
+    /* Frosted Glass Card */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #FBCFE8;
+      box-shadow: 0 8px 24px -8px rgba(236, 72, 153, 0.12);
+    }
+
+    .glass-nav {
+      background: rgba(255, 245, 248, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid #FBCFE8;
+      box-shadow: 0 -4px 20px rgba(236, 72, 153, 0.08);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.18s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typing indicator dots */
+    .typing-dot {
+      animation: bounceDot 1.2s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="text-sakura-plum antialiased selection:bg-sakura-soft/30">
+
+  <!-- ==================== DECORATIVE SAKURA BACKGROUND ==================== -->
+  <!-- Top-Right Sakura Branch SVG -->
+  <svg class="fixed top-0 right-0 w-64 h-64 pointer-events-none z-0 opacity-75" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M265 18 C220 35, 185 62, 145 88 C115 108, 82 115, 58 132" stroke="#A66B7A" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+    <path d="M195 52 C180 28, 162 18, 138 14" stroke="#A66B7A" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
+    <path d="M150 85 C155 112, 168 130, 192 142" stroke="#A66B7A" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+    <!-- Blossom 1 -->
+    <g transform="translate(198, 48) scale(1.1)">
+      <circle cx="0" cy="-10" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="10" cy="-3" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="6" cy="9" r="8" fill="#F472B6" opacity="0.75"/>
+      <circle cx="-6" cy="9" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="-10" cy="-3" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="0" cy="0" r="4" fill="#DB2777" opacity="0.7"/>
+    </g>
+    <!-- Blossom 2 -->
+    <g transform="translate(135, 92) scale(0.95)">
+      <circle cx="0" cy="-10" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="10" cy="-3" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="6" cy="9" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="-6" cy="9" r="8" fill="#F472B6" opacity="0.75"/>
+      <circle cx="-10" cy="-3" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="0" cy="0" r="3.5" fill="#EC4899" opacity="0.75"/>
+    </g>
+    <!-- Blossom 3 -->
+    <g transform="translate(82, 122) scale(0.72)">
+      <circle cx="0" cy="-10" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="10" cy="-3" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="6" cy="9" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="-6" cy="9" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="-10" cy="-3" r="8" fill="#F472B6" opacity="0.7"/>
+      <circle cx="0" cy="0" r="3.5" fill="#DB2777" opacity="0.7"/>
+    </g>
+    <!-- Blossom 4 -->
+    <g transform="translate(188, 138) scale(0.68)">
+      <circle cx="0" cy="-10" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="10" cy="-3" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="6" cy="9" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="-6" cy="9" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="-10" cy="-3" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="0" cy="0" r="3.5" fill="#EC4899" opacity="0.7"/>
+    </g>
+    <!-- Loose petals -->
+    <ellipse cx="110" cy="45" rx="6" ry="3.5" transform="rotate(-25 110 45)" fill="#F9A8D4" opacity="0.75"/>
+    <ellipse cx="220" cy="115" rx="5.5" ry="3" transform="rotate(35 220 115)" fill="#F472B6" opacity="0.55"/>
+  </svg>
+
+  <!-- Bottom-Left Sakura Branch SVG -->
+  <svg class="fixed bottom-12 left-0 w-56 h-56 pointer-events-none z-0 opacity-65" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M-10 220 C35 198, 72 175, 110 142 C135 120, 155 112, 180 98" stroke="#A66B7A" stroke-width="3.2" stroke-linecap="round" opacity="0.45"/>
+    <path d="M65 178 C60 152, 52 135, 34 118" stroke="#A66B7A" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+    <g transform="translate(72, 172) scale(1.0)">
+      <circle cx="0" cy="-10" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="10" cy="-3" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="6" cy="9" r="8" fill="#F472B6" opacity="0.7"/>
+      <circle cx="-6" cy="9" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="-10" cy="-3" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="0" cy="0" r="3.5" fill="#DB2777" opacity="0.65"/>
+    </g>
+    <g transform="translate(132, 126) scale(0.8)">
+      <circle cx="0" cy="-10" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="10" cy="-3" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="6" cy="9" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="-6" cy="9" r="8" fill="#F472B6" opacity="0.7"/>
+      <circle cx="-10" cy="-3" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="0" cy="0" r="3.5" fill="#EC4899" opacity="0.7"/>
+    </g>
+    <g transform="translate(36, 122) scale(0.65)">
+      <circle cx="0" cy="-10" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="10" cy="-3" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="6" cy="9" r="8" fill="#F9A8D4" opacity="0.85"/>
+      <circle cx="-6" cy="9" r="8" fill="#FBCFE8" opacity="0.9"/>
+      <circle cx="-10" cy="-3" r="8" fill="#F472B6" opacity="0.7"/>
+      <circle cx="0" cy="0" r="3" fill="#DB2777" opacity="0.65"/>
+    </g>
+  </svg>
+
+  <!-- Animated Falling Sakura Petals Canvas -->
+  <canvas id="sakura-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-[1]"></canvas>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-all duration-300" style="margin-top: var(--sat);">
+    <div class="glass-card text-sakura-plum px-4 py-2.5 rounded-2xl shadow-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap">
+      <span class="w-2.5 h-2.5 rounded-full bg-sakura-main"></span>
+      <span id="toast-text">Сохранено</span>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-[65] hidden bg-sakura-plum/30 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-5 w-full max-w-sm shadow-2xl">
+      <h3 id="confirm-title" class="text-lg font-extrabold text-sakura-plum mb-1.5">Подтверждение</h3>
+      <p id="confirm-message" class="text-sm text-sakura-muted mb-5">Вы уверены?</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeConfirmModal()" class="flex-1 py-3 rounded-2xl bg-white border border-sakura-border text-sm font-bold text-sakura-muted active:scale-95">Отмена</button>
+        <button id="confirm-ok-btn" class="flex-1 py-3 rounded-2xl bg-sakura-deep text-white text-sm font-bold shadow-md shadow-sakura-main/25 active:scale-95">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ONBOARDING WIZARD ==================== -->
+  <div id="onboarding-overlay" class="fixed inset-0 z-[60] hidden overflow-y-auto" style="background: linear-gradient(160deg, #FFF5F8 0%, #FCE7F3 100%);">
+    <div class="max-w-lg mx-auto px-5 safe-top pb-10 min-h-screen flex flex-col justify-between relative z-10">
+      <div>
+        <div class="flex items-center justify-between mb-5">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-sakura-soft to-sakura-deep text-white flex items-center justify-center font-extrabold text-base shadow-md shadow-sakura-main/25">🌸</div>
+            <span class="font-extrabold text-sm text-sakura-plum">Настройка под себя</span>
+          </div>
+          <span id="ob-step-label" class="text-xs font-bold text-sakura-deep bg-sakura-blush px-2.5 py-1 rounded-full">Шаг 1 из 3</span>
+        </div>
+        <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden mb-6 border border-sakura-border">
+          <div id="ob-progress" class="h-full bg-gradient-to-r from-sakura-soft to-sakura-deep rounded-full transition-all duration-300" style="width: 33%;"></div>
+        </div>
+
+        <!-- Step 1 -->
+        <div id="ob-step-1" class="space-y-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-sakura-plum">Добро пожаловать 🌸</h2>
+            <p class="text-sm text-sakura-muted mt-1">Все данные хранятся только на твоем телефоне.</p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-4 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-sakura-muted mb-1.5">Твое имя</label>
+              <input id="ob-name" type="text" placeholder="Например: Ника или Вадим" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-4 py-3 text-sakura-plum placeholder-sakura-muted/50 focus:outline-none focus:border-sakura-main" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-sakura-muted mb-1.5">Пол</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="selectObGender('female')" id="ob-gender-female" class="py-3.5 rounded-2xl border text-sm font-bold transition-all bg-sakura-main text-white border-sakura-main shadow-md shadow-sakura-main/20">👩 Женский</button>
+                <button type="button" onclick="selectObGender('male')" id="ob-gender-male" class="py-3.5 rounded-2xl border text-sm font-bold transition-all bg-white/80 border-sakura-border text-sakura-plum">👨 Мужской</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-sakura-muted mb-1.5">Возраст (лет)</label>
+                <input id="ob-age" type="number" inputmode="numeric" value="23" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-4 py-3 text-sakura-plum focus:outline-none focus:border-sakura-main" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-sakura-muted mb-1.5">Рост (см)</label>
+                <input id="ob-height" type="number" inputmode="numeric" value="168" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-4 py-3 text-sakura-plum focus:outline-none focus:border-sakura-main" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="ob-step-2" class="hidden space-y-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-sakura-plum">Вес и активность</h2>
+            <p class="text-sm text-sakura-muted mt-1">Рассчитаем дневную норму калорий, БЖУ и воды.</p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-4 space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-sakura-muted mb-1.5">Текущий вес (кг)</label>
+                <input id="ob-weight" type="number" step="0.1" inputmode="decimal" value="62" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-4 py-3 text-sakura-plum focus:outline-none focus:border-sakura-main" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-sakura-muted mb-1.5">Целевой вес (кг)</label>
+                <input id="ob-target-weight" type="number" step="0.1" inputmode="decimal" value="56" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-4 py-3 text-sakura-plum focus:outline-none focus:border-sakura-main" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-sakura-muted mb-1.5">Главная цель</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectObGoal('lose')" id="ob-goal-lose" class="py-3 px-2 rounded-2xl border text-xs font-bold bg-sakura-main text-white border-sakura-main shadow-sm">Похудение</button>
+                <button type="button" onclick="selectObGoal('maintain')" id="ob-goal-maintain" class="py-3 px-2 rounded-2xl border text-xs font-bold bg-white/80 border-sakura-border text-sakura-plum">Тонус</button>
+                <button type="button" onclick="selectObGoal('gain')" id="ob-goal-gain" class="py-3 px-2 rounded-2xl border text-xs font-bold bg-white/80 border-sakura-border text-sakura-plum">Набор</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-sakura-muted mb-1.5">Активность в неделю</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectObFreq('2-3')" id="ob-freq-2-3" class="py-3 rounded-2xl border text-xs font-bold bg-sakura-main text-white border-sakura-main shadow-sm">2–3 трен.</button>
+                <button type="button" onclick="selectObFreq('4-5')" id="ob-freq-4-5" class="py-3 rounded-2xl border text-xs font-bold bg-white/80 border-sakura-border text-sakura-plum">4–5 трен.</button>
+                <button type="button" onclick="selectObFreq('6+')" id="ob-freq-6+" class="py-3 rounded-2xl border text-xs font-bold bg-white/80 border-sakura-border text-sakura-plum">6+ трен.</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="ob-step-3" class="hidden space-y-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-sakura-plum">Выбери программу</h2>
+            <p class="text-sm text-sakura-muted mt-1">Любые упражнения можно изменить позже.</p>
+          </div>
+
+          <div class="space-y-3">
+            <button type="button" onclick="selectObPreset('female_glutes')" data-preset="female_glutes" class="ob-preset-btn w-full text-left p-4 rounded-3xl border-2 bg-white/90 border-sakura-main shadow-md shadow-sakura-main/10 transition-all">
+              <div class="font-extrabold text-sm text-sakura-plum">🌸 Женская программа (3 дня)</div>
+              <div class="text-xs text-sakura-muted mt-1">Ягодицы и Ноги • Спина, Руки и Кор • Full Body + Кардио</div>
+            </button>
+            <button type="button" onclick="selectObPreset('male_split')" data-preset="male_split" class="ob-preset-btn w-full text-left p-4 rounded-3xl border bg-white/80 border-sakura-border transition-all">
+              <div class="font-extrabold text-sm text-sakura-plum">🏋️ Мужской сплит (3 дня, бережный к суставам)</div>
+              <div class="text-xs text-sakura-muted mt-1">Грудь+Трицепс • Спина+Бицепс • Ноги+Плечи • Кардио-день</div>
+            </button>
+            <button type="button" onclick="selectObPreset('custom')" data-preset="custom" class="ob-preset-btn w-full text-left p-4 rounded-3xl border bg-white/80 border-sakura-border transition-all">
+              <div class="font-extrabold text-sm text-sakura-plum">✏️ Своя программа</div>
+              <div class="text-xs text-sakura-muted mt-1">Создать свои дни и упражнения с нуля</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wizard Footer -->
+      <div class="flex gap-3 mt-8">
+        <button id="ob-back-btn" onclick="obPrevStep()" class="hidden px-5 py-4 rounded-2xl bg-white/90 border border-sakura-border text-sm font-bold text-sakura-muted active:scale-95">Назад</button>
+        <button id="ob-next-btn" onclick="obNextStep()" class="flex-1 py-4 rounded-2xl bg-gradient-to-r from-sakura-main to-sakura-deep text-white font-extrabold text-sm shadow-lg shadow-sakura-main/30 active:scale-[0.98]">Далее</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PROGRAM EDITOR MODAL ==================== -->
+  <div id="program-editor-modal" class="fixed inset-0 z-[55] hidden overflow-y-auto" style="background: linear-gradient(160deg, #FFF5F8 0%, #FCE7F3 100%);">
+    <div class="max-w-lg mx-auto px-4 safe-top pb-10">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-extrabold text-sakura-plum">Редактор программы</h2>
+        <button onclick="closeProgramEditor()" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-sakura-main to-sakura-deep text-white text-xs font-bold shadow-md active:scale-95">Готово</button>
+      </div>
+      <div id="editor-days-container" class="space-y-4 mb-5"></div>
+      <button onclick="editorAddDay()" class="w-full py-3.5 rounded-2xl bg-white/80 border-2 border-dashed border-sakura-soft text-sakura-deep text-sm font-bold active:scale-95">
+        + Добавить тренировочный день
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING REST TIMER BAR ==================== -->
+  <div id="rest-timer-bar" class="fixed left-3 right-3 z-40 hidden transition-all duration-200" style="bottom: calc(var(--sab) + 78px);">
+    <div class="glass-card rounded-3xl p-3.5 shadow-xl border-sakura-soft/60">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-sakura-blush text-sakura-deep flex items-center justify-center font-bold text-lg">⏱</div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-sakura-muted font-bold">Отдых</div>
+            <div id="timer-display" class="text-2xl font-extrabold tabular-nums text-sakura-plum leading-none">01:30</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="resetRestTimer()" class="px-2.5 py-2 rounded-xl bg-white border border-sakura-border text-xs font-bold text-sakura-muted active:scale-95">↺</button>
+          <button id="timer-pause-btn" onclick="toggleTimerPause()" class="px-3.5 py-2 rounded-xl bg-sakura-main text-white text-xs font-bold shadow-sm active:scale-95">Пауза</button>
+          <button onclick="closeRestTimer()" class="w-8 h-8 rounded-xl bg-white border border-sakura-border text-sakura-muted flex items-center justify-center active:scale-95">✕</button>
+        </div>
+      </div>
+      <div class="w-full h-2 bg-sakura-blush rounded-full overflow-hidden mb-2.5">
+        <div id="timer-progress" class="h-full bg-gradient-to-r from-sakura-soft to-sakura-deep transition-all duration-500 rounded-full" style="width: 100%;"></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="startRestTimer(60)" class="flex-1 py-1.5 rounded-xl bg-white/90 text-[11px] font-bold text-sakura-plum border border-sakura-border active:border-sakura-main">60 сек</button>
+        <button onclick="startRestTimer(90)" class="flex-1 py-1.5 rounded-xl bg-white/90 text-[11px] font-bold text-sakura-plum border border-sakura-border active:border-sakura-main">90 сек</button>
+        <button onclick="startRestTimer(120)" class="flex-1 py-1.5 rounded-xl bg-white/90 text-[11px] font-bold text-sakura-plum border border-sakura-border active:border-sakura-main">120 сек</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-lg mx-auto px-4 safe-top main-content-pad relative z-10">
+
+    <!-- ==================== TAB 1: ТРЕНИРОВКА ==================== -->
+    <section id="tab-workout" class="tab-panel active">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-sakura-plum">Тренировка 🌸</h1>
+          <p id="workout-greeting" class="text-xs text-sakura-muted mt-0.5">Отмечай подходы — таймер запустится сам</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="openProgramEditor()" class="px-3 py-2 rounded-2xl glass-card text-sakura-plum text-xs font-bold active:scale-95" title="Редактировать программу">✏️</button>
+          <button onclick="startRestTimer(state.settings.restSeconds || 90)" class="px-3 py-2 rounded-2xl glass-card text-sakura-deep text-xs font-extrabold flex items-center gap-1 active:scale-95">
+            <span>⏱</span>
+            <span id="quick-timer-label">90с</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Auto-timer toggle -->
+      <div class="flex items-center justify-between glass-card rounded-2xl px-3.5 py-2.5 mb-3">
+        <span class="text-xs font-medium text-sakura-muted">Автозапуск таймера при отметке подхода</span>
+        <button id="auto-timer-toggle" onclick="toggleAutoTimer()" class="w-11 h-6 rounded-full bg-sakura-main relative transition-colors">
+          <span id="auto-timer-knob" class="block w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5 shadow-sm transition-all"></span>
+        </button>
+      </div>
+
+      <!-- Day Selector Pills -->
+      <div id="day-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3"></div>
+
+      <!-- Exercises List -->
+      <div id="exercises-container" class="space-y-3"></div>
+
+      <!-- Finish Workout Button -->
+      <div class="mt-5">
+        <button onclick="finishWorkout()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sakura-main to-sakura-deep text-white font-extrabold text-sm shadow-lg shadow-sakura-main/25 active:scale-[0.98] transition-transform">
+          Завершить и сохранить тренировку ✨
+        </button>
+      </div>
+
+      <!-- Collapsible Workout History -->
+      <div class="mt-5 glass-card rounded-3xl overflow-hidden">
+        <button onclick="toggleWorkoutHistory()" class="w-full px-4 py-3.5 flex items-center justify-between text-left">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-extrabold text-sakura-plum">История тренировок</span>
+            <span id="history-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sakura-blush text-sakura-deep">0</span>
+          </div>
+          <span id="history-chevron" class="text-sakura-muted transition-transform duration-200">▼</span>
+        </button>
+        <div id="workout-history-list" class="hidden border-t border-sakura-border px-4 py-3 space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: КБЖУ И ВОДА ==================== -->
+    <section id="tab-nutrition" class="tab-panel">
+      <div class="flex items-center justify-between mb-4">
+        <h1 class="text-2xl font-extrabold tracking-tight text-sakura-plum">КБЖУ и Вода</h1>
+        <div class="flex items-center gap-1 glass-card rounded-2xl p-1">
+          <button onclick="changeNutritionDate(-1)" class="w-8 h-8 rounded-xl flex items-center justify-center text-sakura-plum font-bold active:bg-sakura-blush">‹</button>
+          <span id="nutrition-date-label" class="text-xs font-bold px-1.5 text-sakura-plum min-w-[68px] text-center">Сегодня</span>
+          <button onclick="changeNutritionDate(1)" class="w-8 h-8 rounded-xl flex items-center justify-center text-sakura-plum font-bold active:bg-sakura-blush">›</button>
+        </div>
+      </div>
+
+      <!-- Calories Ring + Macros Card -->
+      <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="flex items-center gap-4">
+          <div class="relative w-28 h-28 flex-shrink-0">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+              <defs>
+                <linearGradient id="sakuraRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#F472B6" />
+                  <stop offset="100%" stop-color="#DB2777" />
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#FCE7F3" stroke-width="9" />
+              <circle id="kcal-ring" cx="50" cy="50" r="42" fill="none" stroke="url(#sakuraRingGrad)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="transition-all duration-500" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span id="kcal-eaten" class="text-xl font-extrabold text-sakura-plum leading-none">0</span>
+              <span class="text-[10px] font-semibold text-sakura-muted mt-1">из <span id="kcal-target">2000</span></span>
+            </div>
+          </div>
+
+          <div class="flex-1 space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-sakura-muted font-semibold">Белки</span>
+                <span class="font-bold text-sakura-plum"><span id="p-eaten">0</span> / <span id="p-target">140</span>г</span>
+              </div>
+              <div class="h-2 bg-sakura-blush rounded-full overflow-hidden">
+                <div id="p-bar" class="h-full bg-sakura-main rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-sakura-muted font-semibold">Жиры</span>
+                <span class="font-bold text-sakura-plum"><span id="f-eaten">0</span> / <span id="f-target">65</span>г</span>
+              </div>
+              <div class="h-2 bg-sakura-blush rounded-full overflow-hidden">
+                <div id="f-bar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-sakura-muted font-semibold">Углеводы</span>
+                <span class="font-bold text-sakura-plum"><span id="c-eaten">0</span> / <span id="c-target">210</span>г</span>
+              </div>
+              <div class="h-2 bg-sakura-blush rounded-full overflow-hidden">
+                <div id="c-bar" class="h-full bg-violet-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-sakura-border flex justify-between items-center text-xs">
+          <span class="text-sakura-muted font-medium">Осталось на сегодня</span>
+          <span id="kcal-remaining" class="font-extrabold text-sakura-deep">2000 ккал</span>
+        </div>
+      </div>
+
+      <!-- Water Tracker -->
+      <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">💧</span>
+            <div>
+              <div class="text-sm font-extrabold text-sakura-plum">Вода</div>
+              <div class="text-xs text-sakura-muted"><span id="water-current" class="text-sky-600 font-bold">0</span> / <span id="water-target">2200</span> мл</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="addWater(-250)" class="px-2.5 py-2 rounded-xl bg-white border border-sakura-border text-xs font-bold text-sakura-muted active:scale-95">−250</button>
+            <button onclick="addWater(250)" class="px-2.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-600 active:scale-95">+250</button>
+            <button onclick="addWater(500)" class="px-2.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-600 active:scale-95">+500</button>
+          </div>
+        </div>
+        <div class="h-2 bg-sky-100 rounded-full overflow-hidden">
+          <div id="water-bar" class="h-full bg-sky-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- AI Meal Calculator + Manual Form -->
+      <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-sm font-extrabold text-sakura-plum">Добавить прием пищи</span>
+          <span class="text-[11px] font-bold text-sakura-deep bg-sakura-blush px-2.5 py-0.5 rounded-full">✨ Gemini AI</span>
+        </div>
+
+        <div class="bg-sakura-bg/90 border border-sakura-border rounded-2xl p-2.5 mb-3">
+          <textarea id="ai-meal-prompt" rows="2" placeholder="Например: 150г овсянки на молоке и банан" class="w-full bg-transparent text-sakura-plum placeholder-sakura-muted/60 text-sm focus:outline-none resize-none"></textarea>
+          <button id="ai-calc-btn" onclick="estimateMacrosWithGemini()" class="mt-1.5 w-full py-2.5 rounded-xl bg-sakura-blush hover:bg-sakura-border/70 text-sakura-deep font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-colors">
+            <span>✨ Рассчитать с AI</span>
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <input id="meal-name" type="text" placeholder="Название блюда" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-3.5 py-2.5 text-sakura-plum placeholder-sakura-muted/50 focus:outline-none focus:border-sakura-main" />
+          <div class="grid grid-cols-4 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-sakura-muted mb-1 text-center">Ккал</label>
+              <input id="meal-kcal" type="number" inputmode="numeric" placeholder="0" class="w-full bg-white/90 border border-sakura-border rounded-xl px-2 py-2 text-sakura-plum text-center focus:outline-none focus:border-sakura-main" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sakura-muted mb-1 text-center">Белки</label>
+              <input id="meal-p" type="number" inputmode="numeric" placeholder="0" class="w-full bg-white/90 border border-sakura-border rounded-xl px-2 py-2 text-sakura-plum text-center focus:outline-none focus:border-sakura-main" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sakura-muted mb-1 text-center">Жиры</label>
+              <input id="meal-f" type="number" inputmode="numeric" placeholder="0" class="w-full bg-white/90 border border-sakura-border rounded-xl px-2 py-2 text-sakura-plum text-center focus:outline-none focus:border-sakura-main" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sakura-muted mb-1 text-center">Углев.</label>
+              <input id="meal-c" type="number" inputmode="numeric" placeholder="0" class="w-full bg-white/90 border border-sakura-border rounded-xl px-2 py-2 text-sakura-plum text-center focus:outline-none focus:border-sakura-main" />
+            </div>
+          </div>
+          <button onclick="addMealFromForm()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sakura-main to-sakura-deep text-white font-extrabold text-sm shadow-md shadow-sakura-main/20 active:scale-[0.98]">Добавить в дневник</button>
+        </div>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="mb-4">
+        <div class="text-xs font-bold text-sakura-muted uppercase tracking-wider mb-2 px-1">Быстрые блюда</div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="quickAddMeal('Курица + рис', 520, 46, 11, 58)" class="px-3 py-2 rounded-2xl glass-card text-xs font-bold text-sakura-plum active:border-sakura-main">🍗 Курица + рис (520)</button>
+          <button onclick="quickAddMeal('Творог 5% + ягоды', 240, 30, 9, 10)" class="px-3 py-2 rounded-2xl glass-card text-xs font-bold text-sakura-plum active:border-sakura-main">🥣 Творог (240)</button>
+          <button onclick="quickAddMeal('Овсянка с бананом', 340, 11, 7, 58)" class="px-3 py-2 rounded-2xl glass-card text-xs font-bold text-sakura-plum active:border-sakura-main">🍌 Овсянка (340)</button>
+          <button onclick="quickAddMeal('Протеин', 130, 25, 2, 3)" class="px-3 py-2 rounded-2xl glass-card text-xs font-bold text-sakura-plum active:border-sakura-main">🥤 Протеин (130)</button>
+        </div>
+      </div>
+
+      <!-- Logged Meals -->
+      <div class="glass-card rounded-3xl p-4">
+        <div class="text-sm font-extrabold text-sakura-plum mb-3">Приемы пищи</div>
+        <div id="meals-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ВЕС ==================== -->
+    <section id="tab-weight" class="tab-panel">
+      <h1 class="text-2xl font-extrabold tracking-tight text-sakura-plum mb-4">Прогресс веса</h1>
+
+      <!-- Summary Card -->
+      <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-sakura-muted uppercase tracking-wider">Путь к цели</span>
+          <span id="weight-goal-range" class="text-xs font-extrabold text-sakura-deep bg-sakura-blush px-2.5 py-0.5 rounded-full">62.0 → 56.0 кг</span>
+        </div>
+        <div class="flex items-baseline justify-between mb-3">
+          <div>
+            <span id="weight-current-val" class="text-3xl font-extrabold text-sakura-plum">62.0</span>
+            <span class="text-sm font-semibold text-sakura-muted ml-1">кг</span>
+          </div>
+          <span id="weight-percent" class="text-sm font-extrabold text-sakura-deep">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-sakura-blush rounded-full overflow-hidden mb-3.5">
+          <div id="weight-progress-bar" class="h-full bg-gradient-to-r from-sakura-soft to-sakura-deep rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-sakura-bg/90 rounded-2xl p-2.5 border border-sakura-border text-center">
+            <div class="text-[10px] font-semibold text-sakura-muted">Старт</div>
+            <div id="weight-start-val" class="text-sm font-extrabold text-sakura-plum mt-0.5">62.0 кг</div>
+          </div>
+          <div class="bg-sakura-bg/90 rounded-2xl p-2.5 border border-sakura-border text-center">
+            <div class="text-[10px] font-semibold text-sakura-muted">Изменение</div>
+            <div id="weight-lost" class="text-sm font-extrabold text-sakura-deep mt-0.5">0.0 кг</div>
+          </div>
+          <div class="bg-sakura-bg/90 rounded-2xl p-2.5 border border-sakura-border text-center">
+            <div class="text-[10px] font-semibold text-sakura-muted">До цели</div>
+            <div id="weight-remaining" class="text-sm font-extrabold text-sakura-plum mt-0.5">6.0 кг</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SVG Line Chart -->
+      <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-extrabold text-sakura-plum">График динамики</span>
+          <span class="text-[11px] font-bold text-sakura-deep flex items-center gap-1">
+            <span class="inline-block w-3 border-t-2 border-dashed border-sakura-main"></span>
+            Цель (<span id="chart-goal-label">56</span> кг)
+          </span>
+        </div>
+        <div id="weight-chart-wrap" class="w-full h-48"></div>
+      </div>
+
+      <!-- Log Weight Form -->
+      <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="text-sm font-extrabold text-sakura-plum mb-3">Записать замер</div>
+        <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-sakura-muted mb-1">Вес (кг)</label>
+            <input id="weight-input" type="number" step="0.1" inputmode="decimal" placeholder="61.5" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-3 py-2.5 text-sakura-plum focus:outline-none focus:border-sakura-main" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-sakura-muted mb-1">Дата</label>
+            <input id="weight-date-input" type="date" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-3 py-2.5 text-sakura-plum focus:outline-none focus:border-sakura-main" />
+          </div>
+        </div>
+        <button onclick="addWeightEntry()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sakura-main to-sakura-deep text-white font-extrabold text-sm shadow-md shadow-sakura-main/20 active:scale-[0.98]">Сохранить вес</button>
+      </div>
+
+      <!-- Weight History List -->
+      <div class="glass-card rounded-3xl p-4">
+        <div class="text-sm font-extrabold text-sakura-plum mb-3">История замеров</div>
+        <div id="weight-history-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: AI-ТРЕНЕР ==================== -->
+    <section id="tab-ai" class="tab-panel">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-sakura-plum flex items-center gap-2">
+            <span>AI-Тренер</span>
+            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-sakura-blush text-sakura-deep">Gemini</span>
+          </h1>
+          <p class="text-xs text-sakura-muted mt-0.5">Знает твои цели, КБЖУ и программу</p>
+        </div>
+        <button onclick="clearChatHistory()" class="px-3 py-2 rounded-2xl glass-card text-xs font-bold text-sakura-muted active:scale-95">Очистить</button>
+      </div>
+
+      <!-- Chat Messages -->
+      <div id="chat-messages" class="space-y-3 mb-4 min-h-[300px] max-h-[52vh] overflow-y-auto pr-1"></div>
+
+      <!-- Quick Suggestion Chips -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2">
+        <button onclick="sendQuickPrompt('Что съесть, чтобы добрать белок сегодня?')" class="whitespace-nowrap px-3.5 py-2 rounded-2xl glass-card text-xs font-bold text-sakura-plum active:border-sakura-main">🍗 Что съесть, чтобы добрать белок?</button>
+        <button onclick="sendQuickPrompt('Как заменить упражнение из моей программы?')" class="whitespace-nowrap px-3.5 py-2 rounded-2xl glass-card text-xs font-bold text-sakura-plum active:border-sakura-main">🔄 Как заменить упражнение?</button>
+        <button onclick="sendQuickPrompt('Подбодри меня 🌸')" class="whitespace-nowrap px-3.5 py-2 rounded-2xl glass-card text-xs font-bold text-sakura-plum active:border-sakura-main">🌸 Подбодри меня</button>
+      </div>
+
+      <!-- Chat Input Bar -->
+      <div class="flex items-end gap-2 glass-card rounded-3xl p-2">
+        <textarea id="chat-input" rows="1" placeholder="Спроси AI-тренера..." class="flex-1 bg-transparent px-3 py-2 text-sakura-plum placeholder-sakura-muted/60 focus:outline-none resize-none max-h-28"></textarea>
+        <button id="chat-send-btn" onclick="sendChatMessage()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sakura-main to-sakura-deep text-white font-extrabold text-sm shadow-md active:scale-95 flex-shrink-0">
+          ➤
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: ПРОФИЛЬ И ПЛАН ==================== -->
+    <section id="tab-profile" class="tab-panel">
+      <h1 class="text-2xl font-extrabold tracking-tight text-sakura-plum mb-4">Профиль и План</h1>
+
+      <!-- Weekly Schedule Overview -->
+      <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-extrabold text-sakura-plum">План на неделю 🌸</span>
+          <button onclick="openProgramEditor()" class="text-xs font-bold text-sakura-deep bg-sakura-blush px-2.5 py-1 rounded-xl active:scale-95">Изменить</button>
+        </div>
+        <div id="weekly-schedule-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Sakura Animation Toggle -->
+      <div class="glass-card rounded-3xl p-4 mb-4 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-extrabold text-sakura-plum">Лепестки сакуры 🌸</div>
+          <div class="text-xs text-sakura-muted">Плавная анимация на заднем фоне</div>
+        </div>
+        <button id="petals-toggle-btn" onclick="togglePetalsAnimation()" class="w-12 h-6 rounded-full bg-sakura-main relative transition-colors">
+          <span id="petals-toggle-knob" class="block w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5 shadow-sm transition-all"></span>
+        </button>
+      </div>
+
+      <!-- Personal Params -->
+      <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="text-sm font-extrabold text-sakura-plum mb-3">Мои параметры</div>
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-sakura-muted mb-1">Имя</label>
+              <input id="prof-name" type="text" placeholder="Например: Ника или Вадим" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-3 py-2 text-sakura-plum placeholder-sakura-muted/50 focus:outline-none focus:border-sakura-main" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sakura-muted mb-1">Пол</label>
+              <select id="prof-gender" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-3 py-2 text-sakura-plum focus:outline-none focus:border-sakura-main">
+                <option value="female">Женский</option>
+                <option value="male">Мужской</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-sakura-muted mb-1">Возраст</label>
+              <input id="prof-age" type="number" inputmode="numeric" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-2.5 py-2 text-sakura-plum text-center focus:outline-none focus:border-sakura-main" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sakura-muted mb-1">Рост (см)</label>
+              <input id="prof-height" type="number" inputmode="numeric" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-2.5 py-2 text-sakura-plum text-center focus:outline-none focus:border-sakura-main" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sakura-muted mb-1">Цель (кг)</label>
+              <input id="prof-target-weight" type="number" step="0.1" inputmode="decimal" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-2.5 py-2 text-sakura-plum text-center focus:outline-none focus:border-sakura-main" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-sakura-muted mb-1">Цель</label>
+              <select id="prof-goal" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-3 py-2 text-sakura-plum focus:outline-none focus:border-sakura-main">
+                <option value="lose">Похудение</option>
+                <option value="maintain">Тонус / Поддержание</option>
+                <option value="gain">Набор массы</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sakura-muted mb-1">Активность</label>
+              <select id="prof-freq" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-3 py-2 text-sakura-plum focus:outline-none focus:border-sakura-main">
+                <option value="2-3">2–3 трен./нед</option>
+                <option value="4-5">4–5 трен./нед</option>
+                <option value="6+">6+ трен./нед</option>
+              </select>
+            </div>
+          </div>
+          <button onclick="recalculateMacrosFromProfile()" class="w-full py-2.5 rounded-2xl bg-sakura-blush text-sakura-deep font-extrabold text-xs active:scale-[0.98]">
+            🔄 Пересчитать КБЖУ и воду автоматически
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Targets -->
+      <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="text-sm font-extrabold text-sakura-plum mb-3">Дневные нормы</div>
+        <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-sakura-muted mb-1">Калории / день</label>
+            <input id="set-kcal" type="number" inputmode="numeric" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-3 py-2 text-sakura-plum focus:outline-none focus:border-sakura-main" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-sakura-muted mb-1">Вода (мл)</label>
+            <input id="set-water" type="number" inputmode="numeric" class="w-full bg-white/90 border border-sakura-border rounded-2xl px-3 py-2 text-sakura-plum focus:outline-none focus:border-sakura-main" />
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-2 mb-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-sakura-muted mb-1 text-center">Белки</label>
+            <input id="set-p" type="number" inputmode="numeric" class="w-full bg-white/90 border border-sakura-border rounded-xl px-2 py-2 text-sakura-plum text-center focus:outline-none focus:border-sakura-main" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-sakura-muted mb-1 text-center">Жиры</label>
+            <input id="set-f" type="number" inputmode="numeric" class="w-full bg-white/90 border border-sakura-border rounded-xl px-2 py-2 text-sakura-plum text-center focus:outline-none focus:border-sakura-main" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-sakura-muted mb-1 text-center">Углев.</label>
+            <input id="set-c" type="number" inputmode="numeric" class="w-full bg-white/90 border border-sakura-border rounded-xl px-2 py-2 text-sakura-plum text-center focus:outline-none focus:border-sakura-main" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-sakura-muted mb-1 text-center">Отдых (с)</label>
+            <input id="set-rest" type="number" inputmode="numeric" class="w-full bg-white/90 border border-sakura-border rounded-xl px-2 py-2 text-sakura-plum text-center focus:outline-none focus:border-sakura-main" />
+          </div>
+        </div>
+        <button onclick="saveProfileSettings()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sakura-main to-sakura-deep text-white font-extrabold text-sm shadow-md shadow-sakura-main/20 active:scale-[0.98]">Сохранить профиль</button>
+      </div>
+
+      <!-- Gemini API Key -->
+      <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="text-sm font-extrabold text-sakura-plum mb-1">Gemini API Key</div>
+        <p class="text-[11px] text-sakura-muted mb-2.5 leading-relaxed">
+          Хранится только на этом телефоне (в localStorage). В превью AI работает автоматически, а для GitHub Pages вставь сюда свой ключ из Google AI Studio.
+        </p>
+        <div class="flex gap-2">
+          <input id="set-gemini-key" type="password" placeholder="AIzaSy..." class="flex-1 bg-white/90 border border-sakura-border rounded-2xl px-3 py-2 text-sakura-plum focus:outline-none focus:border-sakura-main" />
+          <button onclick="saveGeminiKey()" class="px-4 py-2 rounded-2xl bg-sakura-main text-white font-bold text-xs shadow-sm active:scale-95">ОК</button>
+        </div>
+      </div>
+
+      <!-- Backup & Reset -->
+      <div class="glass-card rounded-3xl p-4 space-y-2.5">
+        <div class="text-sm font-extrabold text-sakura-plum mb-1">Резервная копия и сброс</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportData()" class="py-2.5 rounded-2xl bg-white border border-sakura-border text-sakura-plum font-bold text-xs active:scale-95">📤 Экспорт JSON</button>
+          <label class="py-2.5 rounded-2xl bg-white border border-sakura-border text-sakura-plum font-bold text-xs text-center cursor-pointer active:scale-95">
+            📥 Импорт JSON
+            <input type="file" accept=".json,application/json" onchange="importData(event)" class="hidden" />
+          </label>
+        </div>
+        <button onclick="confirmResetApp()" class="w-full py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 font-bold text-xs active:scale-[0.98]">
+          🔄 Пройти настройку заново (сброс)
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 5-TAB FLOATING GLASS BOTTOM NAV ==================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 glass-nav safe-bottom-nav">
+    <div class="max-w-lg mx-auto grid grid-cols-5 px-1 pt-2">
+      <button onclick="switchTab('workout')" data-tab="workout" class="nav-btn flex flex-col items-center justify-center py-1 text-sakura-deep">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11M6.5 17.5h11M4 10h2v4H4zm14 0h2v4h-2zM6 12h12"/></svg>
+        <span class="text-[10px] font-bold">Тренировка</span>
+      </button>
+      <button onclick="switchTab('nutrition')" data-tab="nutrition" class="nav-btn flex flex-col items-center justify-center py-1 text-sakura-muted">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18c-3.5 0-6 2.5-6 6 0 2.5 1.5 4.5 3.5 5.5L9 21h6l-.5-6.5c2-1 3.5-3 3.5-5.5 0-3.5-2.5-6-6-6z"/></svg>
+        <span class="text-[10px] font-bold">КБЖУ</span>
+      </button>
+      <button onclick="switchTab('weight')" data-tab="weight" class="nav-btn flex flex-col items-center justify-center py-1 text-sakura-muted">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5"/></svg>
+        <span class="text-[10px] font-bold">Вес</span>
+      </button>
+      <button onclick="switchTab('ai')" data-tab="ai" class="nav-btn flex flex-col items-center justify-center py-1 text-sakura-muted">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg>
+        <span class="text-[10px] font-bold">AI-Тренер</span>
+      </button>
+      <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center justify-center py-1 text-sakura-muted">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+        <span class="text-[10px] font-bold">Профиль</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. PROGRAM PRESETS & STATE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'sakura_fit_tracker_v1';
+
+    const PROGRAM_PRESETS = {
+      male_split: [
+        {
+          id: 'day_1',
+          label: 'Пн: Грудь + Трицепс + Пресс',
+          exercises: [
+            { id: 'ms_1', name: 'Жим в тренажере сидя', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_2', name: 'Сведение рук «Бабочка»', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_3', name: 'Разгибание рук на верхнем блоке с канатом', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_4', name: 'Разгибание рук на трицепс', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_5', name: 'Скручивания в тренажере', target: '3×15', defaultSets: 3 },
+            { id: 'ms_6', name: 'Кардио: ходьба в горку / эллипс', target: '15–20 мин', defaultSets: 1, isCardio: true }
+          ]
+        },
+        {
+          id: 'day_2',
+          label: 'Ср: Спина + Бицепс',
+          exercises: [
+            { id: 'ms_7', name: 'Тяга верхнего блока к груди', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_8', name: 'Тяга горизонтального блока к поясу', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_9', name: 'Гиперэкстензия без веса', target: '3×12–15', defaultSets: 3 },
+            { id: 'ms_10', name: 'Подъем гантелей на бицепс сидя', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_11', name: '«Молотки»', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_12', name: 'Кардио: ходьба в горку / эллипс', target: '15–20 мин', defaultSets: 1, isCardio: true }
+          ]
+        },
+        {
+          id: 'day_3',
+          label: 'Пт: Ноги + Плечи + Пресс',
+          exercises: [
+            { id: 'ms_13', name: 'Жим ногами в тренажере', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_14', name: 'Разгибания ног сидя', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_15', name: 'Сгибания ног', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_16', name: 'Жим гантелей сидя', target: '3×10–12', defaultSets: 3 },
+            { id: 'ms_17', name: 'Махи гантелями в стороны', target: '3×12–15', defaultSets: 3 },
+            { id: 'ms_18', name: 'Планка на скамью', target: '3×30–45с', defaultSets: 3 },
+            { id: 'ms_19', name: 'Кардио: ходьба в горку / эллипс', target: '15–20 мин', defaultSets: 1, isCardio: true }
+          ]
+        },
+        {
+          id: 'day_4',
+          label: 'Сб: Кардио-день',
+          exercises: [
+            { id: 'ms_20', name: 'Эллипс или ходьба в горку', target: '30–40 мин', defaultSets: 1, isCardio: true }
+          ]
+        }
+      ],
+      female_glutes: [
+        {
+          id: 'day_1',
+          label: 'День 1: Ягодицы и Ноги',
+          exercises: [
+            { id: 'fg_1', name: 'Ягодичный мостик', target: '3×12–15', defaultSets: 3 },
+            { id: 'fg_2', name: 'Жим ногами с высокой постановкой', target: '3×12', defaultSets: 3 },
+            { id: 'fg_3', name: 'Выпады с гантелями', target: '3×12', defaultSets: 3 },
+            { id: 'fg_4', name: 'Отведение ноги в кроссовере', target: '3×15', defaultSets: 3 },
+            { id: 'fg_5', name: 'Планка', target: '3×40с', defaultSets: 3 }
+          ]
+        },
+        {
+          id: 'day_2',
+          label: 'День 2: Спина, Руки и Кор',
+          exercises: [
+            { id: 'fg_6', name: 'Тяга верхнего блока', target: '3×12', defaultSets: 3 },
+            { id: 'fg_7', name: 'Тяга горизонтального блока', target: '3×12', defaultSets: 3 },
+            { id: 'fg_8', name: 'Махи гантелями в стороны', target: '3×15', defaultSets: 3 },
+            { id: 'fg_9', name: 'Разгибание на трицепс', target: '3×12', defaultSets: 3 },
+            { id: 'fg_10', name: 'Скручивания', target: '3×15', defaultSets: 3 }
+          ]
+        },
+        {
+          id: 'day_3',
+          label: 'День 3: Full Body + Кардио',
+          exercises: [
+            { id: 'fg_11', name: 'Румынская тяга с гантелями', target: '3×12', defaultSets: 3 },
+            { id: 'fg_12', name: 'Сведение ног в тренажере', target: '3×15', defaultSets: 3 },
+            { id: 'fg_13', name: 'Жим гантелей на наклонной скамье', target: '3×12', defaultSets: 3 },
+            { id: 'fg_14', name: 'Гиперэкстензия', target: '3×15', defaultSets: 3 },
+            { id: 'fg_15', name: 'Эллипс / ходьба в горку', target: '20 мин', defaultSets: 1, isCardio: true }
+          ]
+        }
+      ],
+      custom: [
+        {
+          id: 'day_1',
+          label: 'День 1',
+          exercises: [
+            { id: 'cu_1', name: 'Базовое упражнение 1', target: '3×12', defaultSets: 3 }
+          ]
+        }
+      ]
+    };
+
+    function getTodayISO() {
+      const d = new Date();
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function calculateNutritionTargets(profile) {
+      const w = parseFloat(profile.currentWeight) || 65;
+      const tw = parseFloat(profile.targetWeight) || w;
+      const h = parseFloat(profile.height) || 170;
+      const age = parseInt(profile.age, 10) || 24;
+      const isMale = profile.gender === 'male';
+
+      const bmr = (10 * w) + (6.25 * h) - (5 * age) + (isMale ? 5 : -161);
+      let activityMult = 1.375;
+      if (profile.freq === '4-5') activityMult = 1.55;
+      if (profile.freq === '6+') activityMult = 1.725;
+
+      const tdee = bmr * activityMult;
+      let targetKcal = tdee;
+      if (profile.goal === 'lose') targetKcal = tdee * 0.8;
+      if (profile.goal === 'gain') targetKcal = tdee * 1.12;
+      targetKcal = Math.max(isMale ? 1500 : 1250, Math.round(targetKcal / 10) * 10);
+
+      const refWeight = (profile.goal === 'lose' && w - tw > 10) ? tw : w;
+      const p = Math.round(refWeight * (isMale ? 1.7 : 1.5));
+      const f = Math.round(refWeight * 0.85);
+      const c = Math.max(50, Math.round((targetKcal - p * 4 - f * 9) / 4));
+      const water = Math.min(3500, Math.max(1800, Math.round((w * 30) / 100) * 100));
+
+      return { kcal: targetKcal, p, f, c, water };
+    }
+
+    function createEmptyState() {
+      return {
+        onboarded: false,
+        profile: {
+          name: '',
+          gender: 'female',
+          age: 23,
+          height: 168,
+          startWeight: 62,
+          targetWeight: 56,
+          goal: 'lose',
+          freq: '2-3',
+          preset: 'female_glutes'
+        },
+        settings: {
+          kcal: 1800,
+          p: 110,
+          f: 60,
+          c: 205,
+          water: 2000,
+          restSeconds: 90,
+          autoTimer: true,
+          petalsEnabled: true,
+          geminiApiKey: ''
+        },
+        program: deepClone(PROGRAM_PRESETS.female_glutes),
+        activeDayId: 'day_1',
+        draftSets: {},
+        workoutHistory: [],
+        nutritionByDate: {},
+        weights: [],
+        chatHistory: []
+      };
+    }
+
+    let state = loadState();
+    let currentNutritionDate = getTodayISO();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createEmptyState();
+        const parsed = JSON.parse(raw);
+        const def = createEmptyState();
+        return {
+          ...def,
+          ...parsed,
+          profile: { ...def.profile, ...(parsed.profile || {}) },
+          settings: { ...def.settings, ...(parsed.settings || {}) }
+        };
+      } catch (e) {
+        return createEmptyState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Save error', e);
+      }
+    }
+
+    // =========================================================================
+    // 2. FALLING SAKURA PETALS CANVAS ANIMATION
+    // =========================================================================
+    let petalsAnimId = null;
+    const petals = [];
+    const PETAL_COUNT = 22;
+
+    function initSakuraCanvas() {
+      const canvas = document.getElementById('sakura-canvas');
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      if (petals.length === 0) {
+        for (let i = 0; i < PETAL_COUNT; i++) {
+          petals.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: 6 + Math.random() * 7,
+            speedY: 0.45 + Math.random() * 0.75,
+            speedX: -0.3 + Math.random() * 0.6,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.025,
+            swayOffset: Math.random() * Math.PI * 2,
+            opacity: 0.35 + Math.random() * 0.45,
+            color: i % 2 === 0 ? '#F9A8D4' : '#FBCFE8'
+          });
+        }
+      }
+
+      function drawPetal(p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size);
+        ctx.bezierCurveTo(p.size * 0.8, -p.size * 0.6, p.size * 0.8, p.size * 0.6, 0, p.size);
+        ctx.bezierCurveTo(-p.size * 0.8, p.size * 0.6, -p.size * 0.8, -p.size * 0.6, 0, -p.size);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!state.settings.petalsEnabled) {
+          petalsAnimId = null;
+          return;
+        }
+        for (const p of petals) {
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.y * 0.015 + p.swayOffset) * 0.35;
+          p.angle += p.spin;
+          if (p.y > canvas.height + 20) {
+            p.y = -15;
+            p.x = Math.random() * canvas.width;
+          }
+          if (p.x > canvas.width + 20) p.x = -15;
+          if (p.x < -20) p.x = canvas.width + 15;
+          drawPetal(p);
+        }
+        petalsAnimId = requestAnimationFrame(loop);
+      }
+
+      if (state.settings.petalsEnabled && !petalsAnimId) {
+        loop();
+      }
+    }
+
+    function togglePetalsAnimation() {
+      state.settings.petalsEnabled = !state.settings.petalsEnabled;
+      saveState();
+      renderProfileTab();
+      if (state.settings.petalsEnabled) {
+        initSakuraCanvas();
+      }
+    }
+
+    // =========================================================================
+    // 3. ONBOARDING WIZARD
+    // =========================================================================
+    let obStep = 1;
+    let obData = { gender: 'female', goal: 'lose', freq: '2-3', preset: 'female_glutes' };
+
+    function openOnboarding() {
+      obStep = 1;
+      document.getElementById('onboarding-overlay').classList.remove('hidden');
+      renderObStep();
+    }
+
+    function selectObGender(g) {
+      obData.gender = g;
+      const mBtn = document.getElementById('ob-gender-male');
+      const fBtn = document.getElementById('ob-gender-female');
+      const activeCls = 'bg-sakura-main text-white border-sakura-main shadow-md shadow-sakura-main/20';
+      const inactiveCls = 'bg-white/80 border-sakura-border text-sakura-plum';
+      mBtn.className = `py-3.5 rounded-2xl border text-sm font-bold transition-all ${g === 'male' ? activeCls : inactiveCls}`;
+      fBtn.className = `py-3.5 rounded-2xl border text-sm font-bold transition-all ${g === 'female' ? activeCls : inactiveCls}`;
+      selectObPreset(g === 'female' ? 'female_glutes' : 'male_split');
+    }
+
+    function selectObGoal(goal) {
+      obData.goal = goal;
+      ['lose', 'maintain', 'gain'].forEach(k => {
+        const el = document.getElementById('ob-goal-' + k);
+        el.className = `py-3 px-2 rounded-2xl border text-xs font-bold ${
+          k === goal ? 'bg-sakura-main text-white border-sakura-main shadow-sm' : 'bg-white/80 border-sakura-border text-sakura-plum'
+        }`;
+      });
+    }
+
+    function selectObFreq(freq) {
+      obData.freq = freq;
+      ['2-3', '4-5', '6+'].forEach(k => {
+        const el = document.getElementById('ob-freq-' + k);
+        el.className = `py-3 rounded-2xl border text-xs font-bold ${
+          k === freq ? 'bg-sakura-main text-white border-sakura-main shadow-sm' : 'bg-white/80 border-sakura-border text-sakura-plum'
+        }`;
+      });
+    }
+
+    function selectObPreset(preset) {
+      obData.preset = preset;
+      document.querySelectorAll('.ob-preset-btn').forEach(btn => {
+        const active = btn.dataset.preset === preset;
+        btn.className = `ob-preset-btn w-full text-left p-4 rounded-3xl transition-all ${
+          active ? 'border-2 bg-white/95 border-sakura-main shadow-md shadow-sakura-main/10' : 'border bg-white/80 border-sakura-border'
+        }`;
+      });
+    }
+
+    function renderObStep() {
+      document.getElementById('ob-step-label').textContent = `Шаг ${obStep} из 3`;
+      document.getElementById('ob-progress').style.width = `${(obStep / 3) * 100}%`;
+      [1, 2, 3].forEach(s => {
+        document.getElementById('ob-step-' + s).classList.toggle('hidden', s !== obStep);
+      });
+      document.getElementById('ob-back-btn').classList.toggle('hidden', obStep === 1);
+      document.getElementById('ob-next-btn').textContent = obStep === 3 ? 'Начать 🌸' : 'Далее';
+    }
+
+    function obPrevStep() {
+      if (obStep > 1) { obStep--; renderObStep(); }
+    }
+
+    function obNextStep() {
+      if (obStep < 3) {
+        obStep++;
+        renderObStep();
+        return;
+      }
+      const name = document.getElementById('ob-name').value.trim() || 'Спортсмен';
+      const age = parseInt(document.getElementById('ob-age').value, 10) || 23;
+      const height = parseInt(document.getElementById('ob-height').value, 10) || 168;
+      const currentWeight = parseFloat(document.getElementById('ob-weight').value.replace(',', '.')) || 62;
+      const targetWeight = parseFloat(document.getElementById('ob-target-weight').value.replace(',', '.')) || currentWeight;
+
+      state.profile = {
+        name,
+        gender: obData.gender,
+        age,
+        height,
+        startWeight: currentWeight,
+        targetWeight,
+        goal: obData.goal,
+        freq: obData.freq,
+        preset: obData.preset
+      };
+
+      const targets = calculateNutritionTargets({ ...state.profile, currentWeight });
+      state.settings = { ...state.settings, ...targets };
+      state.program = deepClone(PROGRAM_PRESETS[obData.preset] || PROGRAM_PRESETS.female_glutes);
+      state.activeDayId = state.program[0].id;
+      state.weights = [{ id: Date.now(), date: getTodayISO(), weight: currentWeight }];
+      state.onboarded = true;
+      state.chatHistory = [{
+        role: 'model',
+        text: `Привет, ${name}! 🌸 Я твой персональный AI-тренер. Я уже знаю твои цели (${currentWeight} → ${targetWeight} кг, норма ${targets.kcal} ккал) и программу тренировок. Спрашивай про питание, технику или замену упражнений!`
+      }];
+
+      saveState();
+      document.getElementById('onboarding-overlay').classList.add('hidden');
+      renderAll();
+      showToast(`Добро пожаловать, ${name}! 🌸`);
+    }
+
+    // =========================================================================
+    // 4. UI HELPERS (TOAST, MODAL, TABS)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-sakura-deep', isActive);
+        btn.classList.toggle('text-sakura-muted', !isActive);
+      });
+      if (tabName === 'nutrition') renderNutrition();
+      if (tabName === 'weight') renderWeightTab();
+      if (tabName === 'profile') renderProfileTab();
+      if (tabName === 'ai') renderChat();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function formatDateRu(iso) {
+      if (iso === getTodayISO()) return 'Сегодня';
+      const [y, m, d] = iso.split('-');
+      return `${d}.${m}.${y.slice(2)}`;
+    }
+
+    // =========================================================================
+    // 5. REST TIMER (WEB AUDIO API SOFT CHIME)
+    // =========================================================================
+    let timerInterval = null;
+    let timerTotal = 90;
+    let timerRemaining = 90;
+    let timerPaused = false;
+    let audioCtx = null;
+
+    function playChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx && AC) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [0, 0.22].forEach((offset, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(i === 0 ? 660 : 880, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + offset + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.24);
+        });
+      } catch (e) {}
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(timerRemaining / 60);
+      const s = timerRemaining % 60;
+      document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('timer-progress').style.width = `${timerTotal > 0 ? Math.max(0, (timerRemaining / timerTotal) * 100) : 0}%`;
+      document.getElementById('timer-pause-btn').textContent = timerPaused ? 'Старт' : 'Пауза';
+    }
+
+    function startRestTimer(seconds) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx && AC) audioCtx = new AC();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+
+      clearInterval(timerInterval);
+      timerTotal = seconds;
+      timerRemaining = seconds;
+      timerPaused = false;
+      document.getElementById('rest-timer-bar').classList.remove('hidden');
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if (timerPaused) return;
+        timerRemaining--;
+        updateTimerUI();
+        if (timerRemaining <= 0) {
+          clearInterval(timerInterval);
+          playChime();
+          showToast('Отдых завершен — следующий подход! 🌸');
+          setTimeout(closeRestTimer, 1400);
+        }
+      }, 1000);
+    }
+
+    function resetRestTimer() {
+      timerRemaining = timerTotal;
+      timerPaused = false;
+      updateTimerUI();
+    }
+
+    function toggleTimerPause() {
+      timerPaused = !timerPaused;
+      updateTimerUI();
+    }
+
+    function closeRestTimer() {
+      clearInterval(timerInterval);
+      document.getElementById('rest-timer-bar').classList.add('hidden');
+    }
+
+    function toggleAutoTimer() {
+      state.settings.autoTimer = !state.settings.autoTimer;
+      saveState();
+      renderWorkoutTab();
+    }
+
+    // =========================================================================
+    // 6. TAB 1: WORKOUTS & PROGRAM EDITOR
+    // =========================================================================
+    function getDraftSets(exercise) {
+      if (!state.draftSets[exercise.id] || state.draftSets[exercise.id].length === 0) {
+        state.draftSets[exercise.id] = Array.from({ length: exercise.defaultSets || 3 }, () => ({
+          weight: '', reps: '', done: false
+        }));
+      }
+      return state.draftSets[exercise.id];
+    }
+
+    function getLastBest(exId) {
+      for (const session of state.workoutHistory) {
+        const ex = session.exercises.find(e => e.id === exId);
+        if (ex && ex.sets && ex.sets.length > 0) {
+          const best = ex.sets.reduce((a, b) => ((parseFloat(b.weight) || 0) > (parseFloat(a.weight) || 0) ? b : a), ex.sets[0]);
+          if (best.weight || best.reps) return `${best.weight || 0} кг × ${best.reps || 0}`;
+        }
+      }
+      return null;
+    }
+
+    function selectWorkoutDay(dayId) {
+      state.activeDayId = dayId;
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function updateSetField(exId, idx, field, val) {
+      if (!state.draftSets[exId] || !state.draftSets[exId][idx]) return;
+      state.draftSets[exId][idx][field] = val;
+      saveState();
+    }
+
+    function toggleSetDone(exId, idx) {
+      const sets = state.draftSets[exId];
+      if (!sets || !sets[idx]) return;
+      sets[idx].done = !sets[idx].done;
+      saveState();
+      renderWorkoutTab();
+      if (sets[idx].done && state.settings.autoTimer) {
+        startRestTimer(state.settings.restSeconds || 90);
+      }
+    }
+
+    function addSetToExercise(exId) {
+      if (!state.draftSets[exId]) state.draftSets[exId] = [];
+      const prev = state.draftSets[exId][state.draftSets[exId].length - 1];
+      state.draftSets[exId].push({ weight: prev ? prev.weight : '', reps: prev ? prev.reps : '', done: false });
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function finishWorkout() {
+      const day = state.program.find(d => d.id === state.activeDayId);
+      if (!day) return;
+      const logged = [];
+      let doneCount = 0;
+
+      day.exercises.forEach(ex => {
+        const sets = getDraftSets(ex);
+        const filled = sets.filter(s => s.done || s.weight || s.reps);
+        if (filled.length > 0) {
+          logged.push({ id: ex.id, name: ex.name, sets: deepClone(filled) });
+          doneCount += sets.filter(s => s.done).length;
+        }
+      });
+
+      if (logged.length === 0) {
+        showToast('Отметь хотя бы один подход');
+        return;
+      }
+
+      state.workoutHistory.unshift({
+        id: Date.now(),
+        date: getTodayISO(),
+        dayLabel: day.label,
+        totalSets: doneCount,
+        exercises: logged
+      });
+
+      day.exercises.forEach(ex => {
+        if (state.draftSets[ex.id]) {
+          state.draftSets[ex.id] = state.draftSets[ex.id].map(s => ({ ...s, done: false }));
+        }
+      });
+
+      closeRestTimer();
+      saveState();
+      renderWorkoutTab();
+      showToast('Тренировка сохранена! 🌸');
+    }
+
+    let historyExpanded = false;
+    function toggleWorkoutHistory() {
+      historyExpanded = !historyExpanded;
+      document.getElementById('workout-history-list').classList.toggle('hidden', !historyExpanded);
+      document.getElementById('history-chevron').style.transform = historyExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function deleteWorkoutHistoryItem(id) {
+      openConfirmModal('Удалить запись?', 'Тренировка будет удалена из истории.', () => {
+        state.workoutHistory = state.workoutHistory.filter(w => w.id !== id);
+        saveState();
+        renderWorkoutHistory();
+        showToast('Удалено');
+      });
+    }
+
+    function renderWorkoutTab() {
+      document.getElementById('quick-timer-label').textContent = (state.settings.restSeconds || 90) + 'с';
+      document.getElementById('workout-greeting').textContent = state.profile.name
+        ? `Привет, ${state.profile.name}! Отличной тренировки`
+        : 'Отмечай подходы — таймер запустится сам';
+
+      const toggleBtn = document.getElementById('auto-timer-toggle');
+      const knob = document.getElementById('auto-timer-knob');
+      toggleBtn.className = `w-11 h-6 rounded-full relative transition-colors ${state.settings.autoTimer ? 'bg-sakura-main' : 'bg-sakura-border'}`;
+      knob.className = `block w-5 h-5 bg-white rounded-full absolute top-0.5 shadow-sm transition-all ${state.settings.autoTimer ? 'right-0.5' : 'left-0.5'}`;
+
+      if (!state.program || state.program.length === 0) {
+        state.program = deepClone(PROGRAM_PRESETS.custom);
+      }
+      if (!state.program.some(d => d.id === state.activeDayId)) {
+        state.activeDayId = state.program[0].id;
+      }
+
+      document.getElementById('day-pills').innerHTML = state.program.map(d => `
+        <button onclick="selectWorkoutDay('${d.id}')" class="whitespace-nowrap px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all active:scale-95 ${
+          d.id === state.activeDayId
+            ? 'bg-gradient-to-r from-sakura-main to-sakura-deep text-white shadow-md shadow-sakura-main/25'
+            : 'glass-card text-sakura-plum'
+        }">${d.label}</button>
+      `).join('');
+
+      const day = state.program.find(d => d.id === state.activeDayId) || state.program[0];
+      const container = document.getElementById('exercises-container');
+
+      container.innerHTML = day.exercises.map(ex => {
+        const sets = getDraftSets(ex);
+        const lastBest = getLastBest(ex.id);
+        const doneCount = sets.filter(s => s.done).length;
+
+        const rowsHtml = sets.map((s, idx) => `
+          <div class="grid grid-cols-[26px_1fr_1fr_42px] gap-2 items-center ${s.done ? 'opacity-75' : ''}">
+            <span class="text-xs font-extrabold text-center ${s.done ? 'text-sakura-deep' : 'text-sakura-muted'}">${idx + 1}</span>
+            <input type="number" inputmode="decimal" step="0.5" value="${s.weight}" placeholder="${ex.isCardio ? 'мин' : 'кг'}"
+              oninput="updateSetField('${ex.id}', ${idx}, 'weight', this.value)"
+              class="w-full bg-white/90 border ${s.done ? 'border-sakura-main' : 'border-sakura-border'} rounded-xl px-2 py-2 text-center text-sakura-plum placeholder-sakura-muted/40 focus:outline-none focus:border-sakura-main" />
+            <input type="number" inputmode="numeric" value="${s.reps}" placeholder="${ex.isCardio ? 'пульс' : 'повт'}"
+              oninput="updateSetField('${ex.id}', ${idx}, 'reps', this.value)"
+              class="w-full bg-white/90 border ${s.done ? 'border-sakura-main' : 'border-sakura-border'} rounded-xl px-2 py-2 text-center text-sakura-plum placeholder-sakura-muted/40 focus:outline-none focus:border-sakura-main" />
+            <button onclick="toggleSetDone('${ex.id}', ${idx})"
+              class="h-10 w-10 rounded-xl flex items-center justify-center font-extrabold transition-all active:scale-90 ${
+                s.done ? 'bg-sakura-main text-white shadow-sm' : 'bg-white border border-sakura-border text-sakura-muted/50'
+              }">✓</button>
+          </div>
+        `).join('');
+
+        return `
+          <div class="glass-card rounded-3xl p-4">
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div>
+                <h3 class="text-sm font-extrabold text-sakura-plum leading-snug">${ex.name}</h3>
+                <div class="flex flex-wrap items-center gap-2 mt-1">
+                  <span class="text-[11px] font-bold text-sakura-deep bg-sakura-blush px-2.5 py-0.5 rounded-full">${ex.target || '3×12'}</span>
+                  ${lastBest ? `<span class="text-[11px] text-sakura-muted">Прошлый: <b class="text-sakura-plum">${lastBest}</b></span>` : ''}
+                </div>
+              </div>
+              <span class="text-[11px] font-extrabold text-sakura-muted">${doneCount}/${sets.length}</span>
+            </div>
+            <div class="grid grid-cols-[26px_1fr_1fr_42px] gap-2 text-[10px] uppercase tracking-wider text-sakura-muted font-bold mb-1.5 text-center">
+              <span>#</span><span>${ex.isCardio ? 'Время' : 'Вес'}</span><span>${ex.isCardio ? 'Пульс' : 'Повт.'}</span><span>✓</span>
+            </div>
+            <div class="space-y-2 mb-2.5">${rowsHtml}</div>
+            <button onclick="addSetToExercise('${ex.id}')" class="w-full py-2 rounded-xl bg-sakura-bg/80 border border-dashed border-sakura-soft/70 text-xs font-bold text-sakura-deep active:scale-[0.99]">+ Подход</button>
+          </div>
+        `;
+      }).join('');
+
+      renderWorkoutHistory();
+    }
+
+    function renderWorkoutHistory() {
+      document.getElementById('history-count-badge').textContent = state.workoutHistory.length;
+      const listEl = document.getElementById('workout-history-list');
+      if (state.workoutHistory.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-sakura-muted text-center py-2">Пока нет завершенных тренировок</div>`;
+        return;
+      }
+      listEl.innerHTML = state.workoutHistory.slice(0, 15).map(w => `
+        <div class="bg-white/80 border border-sakura-border rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold text-sakura-plum">${w.dayLabel}</div>
+            <div class="text-[11px] text-sakura-muted">${formatDateRu(w.date)} • Подходов: ${w.totalSets}</div>
+          </div>
+          <button onclick="deleteWorkoutHistoryItem(${w.id})" class="text-xs text-sakura-muted hover:text-rose-500 p-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // --- PROGRAM EDITOR ---
+    function openProgramEditor() {
+      document.getElementById('program-editor-modal').classList.remove('hidden');
+      renderProgramEditor();
+    }
+    function closeProgramEditor() {
+      document.getElementById('program-editor-modal').classList.add('hidden');
+      saveState();
+      renderWorkoutTab();
+      renderProfileTab();
+    }
+    function renderProgramEditor() {
+      const wrap = document.getElementById('editor-days-container');
+      wrap.innerHTML = state.program.map((day, dIdx) => `
+        <div class="glass-card rounded-3xl p-3.5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <input type="text" value="${day.label}" oninput="state.program[${dIdx}].label = this.value; saveState();"
+              class="flex-1 bg-white/90 border border-sakura-border rounded-2xl px-3 py-2 text-sm font-extrabold text-sakura-plum focus:outline-none focus:border-sakura-main" />
+            ${state.program.length > 1 ? `<button onclick="editorDeleteDay(${dIdx})" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-500 text-xs font-bold">✕</button>` : ''}
+          </div>
+          <div class="space-y-2">
+            ${day.exercises.map((ex, eIdx) => `
+              <div class="flex items-center gap-1.5">
+                <input type="text" value="${ex.name}" placeholder="Упражнение" oninput="state.program[${dIdx}].exercises[${eIdx}].name = this.value; saveState();"
+                  class="flex-1 bg-white/90 border border-sakura-border rounded-xl px-2.5 py-2 text-xs text-sakura-plum focus:outline-none focus:border-sakura-main" />
+                <input type="text" value="${ex.target || ''}" placeholder="3×12" oninput="state.program[${dIdx}].exercises[${eIdx}].target = this.value; saveState();"
+                  class="w-20 bg-white/90 border border-sakura-border rounded-xl px-2 py-2 text-xs text-center font-bold text-sakura-deep focus:outline-none focus:border-sakura-main" />
+                <button onclick="editorDeleteEx(${dIdx}, ${eIdx})" class="w-8 h-8 rounded-lg text-sakura-muted hover:text-rose-500">✕</button>
+              </div>
+            `).join('')}
+          </div>
+          <button onclick="editorAddEx(${dIdx})" class="w-full py-2 rounded-xl bg-sakura-bg border border-dashed border-sakura-soft text-xs font-bold text-sakura-deep">+ Добавить упражнение</button>
+        </div>
+      `).join('');
+    }
+    function editorAddDay() {
+      state.program.push({
+        id: 'day_' + Date.now(),
+        label: `День ${state.program.length + 1}`,
+        exercises: [{ id: 'ex_' + Date.now(), name: 'Новое упражнение', target: '3×12', defaultSets: 3 }]
+      });
+      saveState();
+      renderProgramEditor();
+    }
+    function editorDeleteDay(dIdx) {
+      state.program.splice(dIdx, 1);
+      saveState();
+      renderProgramEditor();
+    }
+    function editorAddEx(dIdx) {
+      state.program[dIdx].exercises.push({
+        id: 'ex_' + Date.now() + Math.floor(Math.random() * 100),
+        name: '',
+        target: '3×12',
+        defaultSets: 3
+      });
+      saveState();
+      renderProgramEditor();
+    }
+    function editorDeleteEx(dIdx, eIdx) {
+      state.program[dIdx].exercises.splice(eIdx, 1);
+      saveState();
+      renderProgramEditor();
+    }
+
+    // =========================================================================
+    // 7. TAB 2: NUTRITION & WATER
+    // =========================================================================
+    function getNutritionDay(dateStr) {
+      if (!state.nutritionByDate[dateStr]) {
+        state.nutritionByDate[dateStr] = { meals: [], water: 0 };
+      }
+      return state.nutritionByDate[dateStr];
+    }
+
+    function changeNutritionDate(delta) {
+      const d = new Date(currentNutritionDate + 'T12:00:00');
+      d.setDate(d.getDate() + delta);
+      currentNutritionDate = d.toISOString().split('T')[0];
+      renderNutrition();
+    }
+
+    function quickAddMeal(name, kcal, p, f, c) {
+      getNutritionDay(currentNutritionDate).meals.unshift({ id: Date.now(), name, kcal, p, f, c });
+      saveState();
+      renderNutrition();
+      showToast(`Добавлено: ${name}`);
+    }
+
+    function addMealFromForm() {
+      const name = document.getElementById('meal-name').value.trim() || 'Прием пищи';
+      const kcal = parseInt(document.getElementById('meal-kcal').value, 10) || 0;
+      const p = parseInt(document.getElementById('meal-p').value, 10) || 0;
+      const f = parseInt(document.getElementById('meal-f').value, 10) || 0;
+      const c = parseInt(document.getElementById('meal-c').value, 10) || 0;
+      if (!kcal && !p && !f && !c) {
+        showToast('Введи калории или БЖУ');
+        return;
+      }
+      getNutritionDay(currentNutritionDate).meals.unshift({ id: Date.now(), name, kcal, p, f, c });
+      saveState();
+      ['meal-name', 'meal-kcal', 'meal-p', 'meal-f', 'meal-c', 'ai-meal-prompt'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      renderNutrition();
+      showToast('Блюдо добавлено 🌸');
+    }
+
+    function deleteMeal(id) {
+      const day = getNutritionDay(currentNutritionDate);
+      day.meals = day.meals.filter(m => m.id !== id);
+      saveState();
+      renderNutrition();
+    }
+
+    function addWater(amount) {
+      const day = getNutritionDay(currentNutritionDate);
+      day.water = Math.max(0, (day.water || 0) + amount);
+      saveState();
+      renderNutrition();
+    }
+
+    function renderNutrition() {
+      document.getElementById('nutrition-date-label').textContent = formatDateRu(currentNutritionDate);
+      const day = getNutritionDay(currentNutritionDate);
+      const s = state.settings;
+
+      const totals = day.meals.reduce(
+        (acc, m) => ({ kcal: acc.kcal + (m.kcal || 0), p: acc.p + (m.p || 0), f: acc.f + (m.f || 0), c: acc.c + (m.c || 0) }),
+        { kcal: 0, p: 0, f: 0, c: 0 }
+      );
+
+      const circumference = 263.89;
+      const kcalPct = Math.min(1, totals.kcal / (s.kcal || 2000));
+      const ringEl = document.getElementById('kcal-ring');
+      ringEl.style.strokeDashoffset = circumference * (1 - kcalPct);
+      ringEl.style.stroke = totals.kcal > s.kcal ? '#E11D48' : 'url(#sakuraRingGrad)';
+
+      document.getElementById('kcal-eaten').textContent = totals.kcal;
+      document.getElementById('kcal-target').textContent = s.kcal;
+
+      const rem = s.kcal - totals.kcal;
+      const remEl = document.getElementById('kcal-remaining');
+      remEl.textContent = rem >= 0 ? `${rem} ккал` : `Перебор +${Math.abs(rem)} ккал`;
+      remEl.className = rem >= 0 ? 'font-extrabold text-sakura-deep' : 'font-extrabold text-rose-600';
+
+      document.getElementById('p-eaten').textContent = totals.p;
+      document.getElementById('p-target').textContent = s.p;
+      document.getElementById('p-bar').style.width = Math.min(100, (totals.p / (s.p || 1)) * 100) + '%';
+
+      document.getElementById('f-eaten').textContent = totals.f;
+      document.getElementById('f-target').textContent = s.f;
+      document.getElementById('f-bar').style.width = Math.min(100, (totals.f / (s.f || 1)) * 100) + '%';
+
+      document.getElementById('c-eaten').textContent = totals.c;
+      document.getElementById('c-target').textContent = s.c;
+      document.getElementById('c-bar').style.width = Math.min(100, (totals.c / (s.c || 1)) * 100) + '%';
+
+      const waterTarget = s.water || 2000;
+      document.getElementById('water-current').textContent = day.water || 0;
+      document.getElementById('water-target').textContent = waterTarget;
+      document.getElementById('water-bar').style.width = Math.min(100, ((day.water || 0) / waterTarget) * 100) + '%';
+
+      const mealsEl = document.getElementById('meals-list');
+      if (day.meals.length === 0) {
+        mealsEl.innerHTML = `<div class="text-xs text-sakura-muted text-center py-2">За этот день записей пока нет</div>`;
+      } else {
+        mealsEl.innerHTML = day.meals.map(m => `
+          <div class="flex items-center justify-between bg-white/80 border border-sakura-border rounded-2xl p-3">
+            <div>
+              <div class="text-xs font-extrabold text-sakura-plum">${m.name}</div>
+              <div class="text-[11px] text-sakura-muted mt-0.5">
+                <span class="text-sakura-deep font-bold">${m.kcal} ккал</span> • Б:${m.p} Ж:${m.f} У:${m.c}
+              </div>
+            </div>
+            <button onclick="deleteMeal(${m.id})" class="w-8 h-8 rounded-xl flex items-center justify-center text-sakura-muted hover:text-rose-500">✕</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // 8. GEMINI API (EXPONENTIAL BACKOFF + AI MACRO CALC + AI CHAT)
+    // =========================================================================
+    async function callGeminiAPI(payload) {
+      const apiKey = state.settings.geminiApiKey || "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) return await response.json();
+          if ((response.status === 429 || response.status >= 500) && attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData?.error?.message || `HTTP ${response.status}`);
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          } else {
+            throw err;
+          }
+        }
+      }
+    }
+
+    async function estimateMacrosWithGemini() {
+      const text = document.getElementById('ai-meal-prompt').value.trim();
+      if (!text) {
+        showToast('Опиши блюдо для расчета');
+        return;
+      }
+
+      const btn = document.getElementById('ai-calc-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Считаю КБЖУ...</span>';
+
+      try {
+        const payload = {
+          contents: [{
+            parts: [{ text: `Оцени калорийность и БЖУ (белки, жиры, углеводы в целых граммах) для следующего приема пищи: "${text}". Верни краткое название на русском и точные числа.` }]
+          }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                name: { type: "STRING" },
+                kcal: { type: "INTEGER" },
+                p: { type: "INTEGER" },
+                f: { type: "INTEGER" },
+                c: { type: "INTEGER" }
+              },
+              required: ["name", "kcal", "p", "f", "c"]
+            }
+          }
+        };
+
+        const result = await callGeminiAPI(payload);
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('Пустой ответ');
+        const data = JSON.parse(rawJson);
+
+        document.getElementById('meal-name').value = data.name || text.slice(0, 40);
+        document.getElementById('meal-kcal').value = Math.round(data.kcal || 0);
+        document.getElementById('meal-p').value = Math.round(data.p || 0);
+        document.getElementById('meal-f').value = Math.round(data.f || 0);
+        document.getElementById('meal-c').value = Math.round(data.c || 0);
+        showToast('КБЖУ готовы! Нажми «Добавить» 🌸');
+      } catch (err) {
+        showToast('Ошибка Gemini. Проверь API-ключ в Профиле.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>✨ Рассчитать с AI</span>';
+      }
+    }
+
+    // --- TAB 4: AI TRAINER CHAT ---
+    function buildSystemContext() {
+      const p = state.profile;
+      const s = state.settings;
+      const today = getNutritionDay(getTodayISO());
+      const eaten = today.meals.reduce(
+        (a, m) => ({ kcal: a.kcal + (m.kcal || 0), p: a.p + (m.p || 0), f: a.f + (m.f || 0), c: a.c + (m.c || 0) }),
+        { kcal: 0, p: 0, f: 0, c: 0 }
+      );
+      const latestWeight = state.weights.length > 0 ? state.weights[state.weights.length - 1].weight : p.startWeight;
+      const goalMap = { lose: 'Похудение', maintain: 'Тонус и поддержание', gain: 'Набор массы' };
+      const programSummary = state.program.map(d => `${d.label}: ${d.exercises.map(e => e.name).join(', ')}`).join(' | ');
+
+      return `Ты — заботливый и грамотный персональный фитнес-тренер и нутрициолог. Отвечай на русском языке, кратко, дружелюбно и по делу.
+Профиль пользователя:
+- Имя: ${p.name || 'Пользователь'}, Пол: ${p.gender === 'female' ? 'Женский' : 'Мужской'}, Возраст: ${p.age}, Рост: ${p.height} см
+- Вес сейчас: ${latestWeight} кг, Цель: ${p.targetWeight} кг (${goalMap[p.goal] || p.goal})
+- Сегодня съедено: ${eaten.kcal} из ${s.kcal} ккал (Б: ${eaten.p}/${s.p}г, Ж: ${eaten.f}/${s.f}г, У: ${eaten.c}/${s.c}г)
+- Вода: ${today.water || 0} из ${s.water || 2000} мл
+- Программа тренировок: ${programSummary}`;
+    }
+
+    function formatMarkdown(text) {
+      let safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="font-extrabold text-sakura-plum">$1</strong>');
+      safe = safe.replace(/^\s*[\*\-]\s+(.*)$/gm, '<div class="flex gap-1.5 mt-1"><span class="text-sakura-main">•</span><span>$1</span></div>');
+      safe = safe.replace(/\n/g, '<br/>');
+      return safe;
+    }
+
+    function renderChat(isLoading = false) {
+      const wrap = document.getElementById('chat-messages');
+      let html = state.chatHistory.map(msg => {
+        const isUser = msg.role === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[86%] rounded-3xl px-4 py-3 text-sm leading-relaxed ${
+              isUser
+                ? 'bg-gradient-to-r from-sakura-main to-sakura-deep text-white font-medium rounded-br-md shadow-md shadow-sakura-main/20'
+                : 'glass-card text-sakura-plum rounded-bl-md'
+            }">
+              ${isUser ? msg.text.replace(/</g, '&lt;').replace(/\n/g, '<br/>') : formatMarkdown(msg.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (isLoading) {
+        html += `
+          <div class="flex justify-start">
+            <div class="glass-card rounded-3xl rounded-bl-md px-4 py-3 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sakura-main typing-dot"></span>
+              <span class="w-2 h-2 rounded-full bg-sakura-main typing-dot"></span>
+              <span class="w-2 h-2 rounded-full bg-sakura-main typing-dot"></span>
+            </div>
+          </div>
+        `;
+      }
+      wrap.innerHTML = html;
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById('chat-input').value = text;
+      sendChatMessage();
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      state.chatHistory.push({ role: 'user', text });
+      saveState();
+      renderChat(true);
+
+      const sendBtn = document.getElementById('chat-send-btn');
+      sendBtn.disabled = true;
+
+      try {
+        const recentHistory = state.chatHistory.slice(-10).map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+
+        const payload = {
+          contents: recentHistory,
+          systemInstruction: { parts: [{ text: buildSystemContext() }] }
+        };
+
+        const result = await callGeminiAPI(payload);
+        const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text || 'Не удалось получить ответ.';
+        state.chatHistory.push({ role: 'model', text: reply });
+        saveState();
+      } catch (err) {
+        state.chatHistory.push({
+          role: 'model',
+          text: 'Не удалось связаться с Gemini. Если ты открыл сайт на GitHub Pages, добавь свой Gemini API Key во вкладке «Профиль».'
+        });
+        saveState();
+      } finally {
+        sendBtn.disabled = false;
+        renderChat(false);
+      }
+    }
+
+    function clearChatHistory() {
+      openConfirmModal('Очистить чат?', 'Вся история переписки с AI-тренером будет удалена.', () => {
+        state.chatHistory = [{ role: 'model', text: 'Чат очищен! 🌸 Чем могу помочь сегодня?' }];
+        saveState();
+        renderChat();
+      });
+    }
+
+    // =========================================================================
+    // 9. TAB 3: WEIGHT TRACKER & SVG CHART
+    // =========================================================================
+    function addWeightEntry() {
+      const val = parseFloat(document.getElementById('weight-input').value.replace(',', '.'));
+      const dateVal = document.getElementById('weight-date-input').value || getTodayISO();
+      if (isNaN(val) || val < 30 || val > 300) {
+        showToast('Введи корректный вес');
+        return;
+      }
+      state.weights.push({ id: Date.now(), date: dateVal, weight: Number(val.toFixed(1)) });
+      state.weights.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+      saveState();
+      document.getElementById('weight-input').value = '';
+      renderWeightTab();
+      showToast(`Вес ${val.toFixed(1)} кг сохранен 🌸`);
+    }
+
+    function deleteWeightEntry(id) {
+      if (state.weights.length <= 1) {
+        showToast('Должна остаться хотя бы одна запись');
+        return;
+      }
+      state.weights = state.weights.filter(w => w.id !== id);
+      saveState();
+      renderWeightTab();
+    }
+
+    function renderWeightTab() {
+      document.getElementById('weight-date-input').value = getTodayISO();
+      const p = state.profile;
+      const sorted = [...state.weights].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+      const startW = p.startWeight || (sorted[0] ? sorted[0].weight : 62);
+      const targetW = p.targetWeight || startW;
+      const currentW = sorted.length > 0 ? sorted[sorted.length - 1].weight : startW;
+
+      const diffTotal = targetW - startW;
+      const diffCurrent = currentW - startW;
+      let pct = 0;
+      if (Math.abs(diffTotal) < 0.1) {
+        pct = Math.abs(currentW - targetW) <= 1 ? 100 : 50;
+      } else {
+        pct = Math.max(0, Math.min(100, (diffCurrent / diffTotal) * 100));
+      }
+
+      const remaining = Math.abs(currentW - targetW);
+      document.getElementById('weight-goal-range').textContent = `${startW.toFixed(1)} → ${targetW.toFixed(1)} кг`;
+      document.getElementById('weight-start-val').textContent = `${startW.toFixed(1)} кг`;
+      document.getElementById('weight-current-val').textContent = currentW.toFixed(1);
+      document.getElementById('weight-percent').textContent = `${Math.round(pct)}%`;
+      document.getElementById('weight-progress-bar').style.width = `${pct}%`;
+      document.getElementById('weight-lost').textContent = `${diffCurrent > 0 ? '+' : ''}${diffCurrent.toFixed(1)} кг`;
+      document.getElementById('weight-remaining').textContent = `${remaining.toFixed(1)} кг`;
+      document.getElementById('chart-goal-label').textContent = targetW;
+
+      renderWeightChart(sorted, targetW);
+
+      const reversed = [...sorted].reverse();
+      document.getElementById('weight-history-list').innerHTML = reversed.map((item, idx) => {
+        const prev = reversed[idx + 1];
+        let deltaHtml = '<span class="text-sakura-muted">—</span>';
+        if (prev) {
+          const diff = item.weight - prev.weight;
+          const color = diff === 0 ? 'text-sakura-muted' : (diff < 0 ? 'text-sakura-deep' : 'text-amber-600');
+          deltaHtml = `<span class="${color} font-bold">${diff > 0 ? '+' : ''}${diff.toFixed(1)} кг</span>`;
+        }
+        return `
+          <div class="flex items-center justify-between bg-white/80 border border-sakura-border rounded-2xl px-3.5 py-2.5">
+            <div>
+              <div class="text-sm font-extrabold text-sakura-plum">${item.weight.toFixed(1)} кг</div>
+              <div class="text-[11px] text-sakura-muted">${formatDateRu(item.date)}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-xs">${deltaHtml}</div>
+              <button onclick="deleteWeightEntry(${item.id})" class="text-sakura-muted hover:text-rose-500 p-1">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWeightChart(data, goalWeight) {
+      const wrap = document.getElementById('weight-chart-wrap');
+      if (!data.length) return;
+      const W = 340, H = 180, padL = 36, padR = 14, padT = 16, padB = 26;
+      const vals = data.map(d => d.weight);
+      const minVal = Math.min(...vals, goalWeight) - 2;
+      const maxVal = Math.max(...vals, goalWeight) + 2;
+      const range = Math.max(1, maxVal - minVal);
+
+      const getX = i => data.length === 1 ? padL + (W - padL - padR) / 2 : padL + (i / (data.length - 1)) * (W - padL - padR);
+      const getY = v => padT + ((maxVal - v) / range) * (H - padT - padB);
+      const goalY = getY(goalWeight);
+      const points = data.map((d, i) => `${getX(i).toFixed(1)},${getY(d.weight).toFixed(1)}`).join(' ');
+      const areaPath = data.length > 1
+        ? `M ${getX(0)},${H - padB} L ${data.map((d, i) => `${getX(i)},${getY(d.weight)}`).join(' L ')} L ${getX(data.length - 1)},${H - padB} Z`
+        : '';
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="sakuraWeightGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#EC4899" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#EC4899" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#FBCFE8" stroke-width="1" />
+          <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="#7A5465" font-size="10">${Math.round(maxVal)}</text>
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#FBCFE8" stroke-width="1" />
+          <text x="${padL - 6}" y="${H - padB + 4}" text-anchor="end" fill="#7A5465" font-size="10">${Math.round(minVal)}</text>
+          <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${W - padR}" y2="${goalY.toFixed(1)}" stroke="#DB2777" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.8" />
+          <text x="${padL - 6}" y="${goalY + 3}" text-anchor="end" fill="#DB2777" font-size="10" font-weight="bold">${goalWeight}</text>
+          ${areaPath ? `<path d="${areaPath}" fill="url(#sakuraWeightGrad)" />` : ''}
+          ${data.length > 1 ? `<polyline fill="none" stroke="#EC4899" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${points}" />` : ''}
+          ${data.map((d, i) => `<circle cx="${getX(i).toFixed(1)}" cy="${getY(d.weight).toFixed(1)}" r="4.5" fill="#FFF5F8" stroke="#DB2777" stroke-width="2.5" />`).join('')}
+          <text x="${padL}" y="${H - 6}" fill="#7A5465" font-size="10">${formatDateRu(data[0].date)}</text>
+          ${data.length > 1 ? `<text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="#7A5465" font-size="10">${formatDateRu(data[data.length - 1].date)}</text>` : ''}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 10. TAB 5: PROFILE & WEEKLY SCHEDULE
+    // =========================================================================
+    function renderProfileTab() {
+      const p = state.profile;
+      const s = state.settings;
+
+      // Weekly schedule overview
+      const schedEl = document.getElementById('weekly-schedule-list');
+      schedEl.innerHTML = state.program.map((d, i) => `
+        <div class="flex items-center justify-between bg-white/80 border border-sakura-border rounded-2xl px-3.5 py-2.5">
+          <div>
+            <div class="text-xs font-extrabold text-sakura-plum">${d.label}</div>
+            <div class="text-[11px] text-sakura-muted">${d.exercises.length} упр.</div>
+          </div>
+          <span class="text-[11px] font-bold text-sakura-deep bg-sakura-blush px-2.5 py-0.5 rounded-full">День ${i + 1}</span>
+        </div>
+      `).join('');
+
+      // Petals toggle UI
+      const pBtn = document.getElementById('petals-toggle-btn');
+      const pKnob = document.getElementById('petals-toggle-knob');
+      pBtn.className = `w-12 h-6 rounded-full relative transition-colors ${s.petalsEnabled ? 'bg-sakura-main' : 'bg-sakura-border'}`;
+      pKnob.className = `block w-5 h-5 bg-white rounded-full absolute top-0.5 shadow-sm transition-all ${s.petalsEnabled ? 'right-0.5' : 'left-0.5'}`;
+
+      document.getElementById('prof-name').value = p.name || '';
+      document.getElementById('prof-gender').value = p.gender || 'female';
+      document.getElementById('prof-age').value = p.age || 23;
+      document.getElementById('prof-height').value = p.height || 168;
+      document.getElementById('prof-target-weight').value = p.targetWeight || 56;
+      document.getElementById('prof-goal').value = p.goal || 'lose';
+      document.getElementById('prof-freq').value = p.freq || '2-3';
+
+      document.getElementById('set-kcal').value = s.kcal;
+      document.getElementById('set-water').value = s.water || 2000;
+      document.getElementById('set-p').value = s.p;
+      document.getElementById('set-f').value = s.f;
+      document.getElementById('set-c').value = s.c;
+      document.getElementById('set-rest').value = s.restSeconds || 90;
+      document.getElementById('set-gemini-key').value = s.geminiApiKey || '';
+    }
+
+    function recalculateMacrosFromProfile() {
+      const currentW = state.weights.length > 0 ? state.weights[state.weights.length - 1].weight : state.profile.startWeight;
+      const tempProfile = {
+        gender: document.getElementById('prof-gender').value,
+        age: parseInt(document.getElementById('prof-age').value, 10) || 23,
+        height: parseInt(document.getElementById('prof-height').value, 10) || 168,
+        currentWeight: currentW,
+        targetWeight: parseFloat(document.getElementById('prof-target-weight').value) || currentW,
+        goal: document.getElementById('prof-goal').value,
+        freq: document.getElementById('prof-freq').value
+      };
+      const t = calculateNutritionTargets(tempProfile);
+      document.getElementById('set-kcal').value = t.kcal;
+      document.getElementById('set-p').value = t.p;
+      document.getElementById('set-f').value = t.f;
+      document.getElementById('set-c').value = t.c;
+      document.getElementById('set-water').value = t.water;
+      showToast('КБЖУ пересчитаны! Нажми «Сохранить»');
+    }
+
+    function saveProfileSettings() {
+      state.profile.name = document.getElementById('prof-name').value.trim();
+      state.profile.gender = document.getElementById('prof-gender').value;
+      state.profile.age = parseInt(document.getElementById('prof-age').value, 10) || 23;
+      state.profile.height = parseInt(document.getElementById('prof-height').value, 10) || 168;
+      state.profile.targetWeight = parseFloat(document.getElementById('prof-target-weight').value) || 56;
+      state.profile.goal = document.getElementById('prof-goal').value;
+      state.profile.freq = document.getElementById('prof-freq').value;
+
+      state.settings.kcal = parseInt(document.getElementById('set-kcal').value, 10) || 1800;
+      state.settings.water = parseInt(document.getElementById('set-water').value, 10) || 2000;
+      state.settings.p = parseInt(document.getElementById('set-p').value, 10) || 110;
+      state.settings.f = parseInt(document.getElementById('set-f').value, 10) || 60;
+      state.settings.c = parseInt(document.getElementById('set-c').value, 10) || 200;
+      state.settings.restSeconds = parseInt(document.getElementById('set-rest').value, 10) || 90;
+
+      saveState();
+      renderWorkoutTab();
+      showToast('Профиль сохранен 🌸');
+    }
+
+    function saveGeminiKey() {
+      state.settings.geminiApiKey = document.getElementById('set-gemini-key').value.trim();
+      saveState();
+      showToast('API-ключ сохранен на телефоне');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sakura-fit-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Резервная копия скачана');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.settings) {
+            showToast('Неверный формат файла');
+            return;
+          }
+          state = { ...createEmptyState(), ...parsed, onboarded: true };
+          saveState();
+          renderAll();
+          showToast('Данные восстановлены 🌸');
+        } catch (err) {
+          showToast('Ошибка чтения файла');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetApp() {
+      openConfirmModal('Пройти настройку заново?', 'Все текущие данные на этом телефоне будут удалены.', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = createEmptyState();
+        openOnboarding();
+      });
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    function renderAll() {
+      renderWorkoutTab();
+      renderNutrition();
+      renderWeightTab();
+      renderProfileTab();
+      renderChat();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSakuraCanvas();
+      if (!state.onboarded) {
+        openOnboarding();
+      } else {
+        renderAll();
+      }
+    });
+  </script>
+</body>
+</html>
