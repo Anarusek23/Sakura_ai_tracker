@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="Sakura Fit" />
   <meta name="theme-color" content="#FFF5F8" />
   <title>Sakura Fit — Фитнес-трекер + AI-Тренер</title>
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
 
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -812,21 +814,6 @@
           <input id="set-gemini-key" type="password" placeholder="AIzaSy..." class="flex-1 bg-white/90 border border-sakura-border rounded-2xl px-3 py-2 text-sakura-plum focus:outline-none focus:border-sakura-main" />
           <button onclick="saveGeminiKey()" class="px-4 py-2 rounded-2xl bg-sakura-main text-white font-bold text-xs shadow-sm active:scale-95">ОК</button>
         </div>
-      </div>
-
-      <!-- Backup & Reset -->
-      <div class="glass-card rounded-3xl p-4 space-y-2.5">
-        <div class="text-sm font-extrabold text-sakura-plum mb-1">Резервная копия и сброс</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportData()" class="py-2.5 rounded-2xl bg-white border border-sakura-border text-sakura-plum font-bold text-xs active:scale-95">📤 Экспорт JSON</button>
-          <label class="py-2.5 rounded-2xl bg-white border border-sakura-border text-sakura-plum font-bold text-xs text-center cursor-pointer active:scale-95">
-            📥 Импорт JSON
-            <input type="file" accept=".json,application/json" onchange="importData(event)" class="hidden" />
-          </label>
-        </div>
-        <button onclick="confirmResetApp()" class="w-full py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 font-bold text-xs active:scale-[0.98]">
-          🔄 Пройти настройку заново (сброс)
-        </button>
       </div>
     </section>
   </main>
@@ -2177,19 +2164,6 @@
       state.settings.geminiApiKey = document.getElementById('set-gemini-key').value.trim();
       saveState();
       showToast('API-ключ сохранен на телефоне');
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `sakura-fit-backup-${getTodayISO()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Резервная копия скачана');
     }
 
     function importData(event) {
