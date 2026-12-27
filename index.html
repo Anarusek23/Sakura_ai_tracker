@@ -808,24 +808,13 @@
         <p class="text-[11px] text-sakura-muted mb-2.5 leading-relaxed">
           Хранится только на этом телефоне (в localStorage). В превью AI работает автоматически, а для GitHub Pages вставь сюда свой ключ из Google AI Studio.
         </p>
-        <div class="flex gap-2">
+        <div class="flex gap-2 mb-2.5">
           <input id="set-gemini-key" type="password" placeholder="AIzaSy..." class="flex-1 bg-white/90 border border-sakura-border rounded-2xl px-3 py-2 text-sakura-plum focus:outline-none focus:border-sakura-main" />
           <button onclick="saveGeminiKey()" class="px-4 py-2 rounded-2xl bg-sakura-main text-white font-bold text-xs shadow-sm active:scale-95">ОК</button>
         </div>
-      </div>
-
-      <!-- Backup & Reset -->
-      <div class="glass-card rounded-3xl p-4 space-y-2.5">
-        <div class="text-sm font-extrabold text-sakura-plum mb-1">Резервная копия и сброс</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportData()" class="py-2.5 rounded-2xl bg-white border border-sakura-border text-sakura-plum font-bold text-xs active:scale-95">📤 Экспорт JSON</button>
-          <label class="py-2.5 rounded-2xl bg-white border border-sakura-border text-sakura-plum font-bold text-xs text-center cursor-pointer active:scale-95">
-            📥 Импорт JSON
-            <input type="file" accept=".json,application/json" onchange="importData(event)" class="hidden" />
-          </label>
-        </div>
-        <button onclick="confirmResetApp()" class="w-full py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 font-bold text-xs active:scale-[0.98]">
-          🔄 Пройти настройку заново (сброс)
+        <button onclick="copyInviteLink()" class="w-full py-3 rounded-2xl bg-sakura-blush hover:bg-sakura-border/70 border border-sakura-soft/50 text-sakura-deep font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all">
+          <span>🔗</span>
+          <span>Скопировать ссылку-приглашение</span>
         </button>
       </div>
     </section>
@@ -2179,17 +2168,65 @@
       showToast('API-ключ сохранен на телефоне');
     }
 
-    function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `sakura-fit-backup-${getTodayISO()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Резервная копия скачана');
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    async function copyInviteLink() {
+      const apiKey = (state.settings.geminiApiKey || '').trim();
+      if (!apiKey) {
+        showToast('Сначала введи и сохрани Gemini API-ключ');
+        return;
+      }
+      const inviteUrl = `${window.location.origin}${window.location.pathname}#key=${encodeURIComponent(apiKey)}`;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(inviteUrl);
+        } else if (!copyTextFallback(inviteUrl)) {
+          throw new Error('Copy failed');
+        }
+        showToast('Ссылка-приглашение скопирована! Отправь её в личку');
+      } catch (err) {
+        if (copyTextFallback(inviteUrl)) {
+          showToast('Ссылка-приглашение скопирована! Отправь её в личку');
+        } else {
+          showToast('Не удалось скопировать ссылку');
+        }
+      }
+    }
+
+    function importApiKeyFromHash() {
+      const rawHash = window.location.hash;
+      if (!rawHash || rawHash.length < 2) return false;
+      const params = new URLSearchParams(rawHash.slice(1));
+      const key = params.get('key');
+      if (key && key.trim()) {
+        state.settings.geminiApiKey = key.trim();
+        saveState();
+        try {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (e) {
+          window.location.hash = '';
+        }
+        return true;
+      }
+      return false;
     }
 
     function importData(event) {
@@ -2236,10 +2273,14 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       initSakuraCanvas();
+      const keyImported = importApiKeyFromHash();
       if (!state.onboarded) {
         openOnboarding();
       } else {
         renderAll();
+      }
+      if (keyImported) {
+        showToast('API-ключ автоматически подключён из ссылки!');
       }
     });
   </script>
